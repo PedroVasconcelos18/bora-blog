@@ -1,0 +1,41 @@
+# Application
+web/app/plugins/*
+!web/app/plugins/.gitkeep
+web/app/mu-plugins/*/
+!web/app/mu-plugins/.gitkeep
+web/app/themes/twentytwentyfive/
+web/app/upgrade
+web/app/uploads/*
+!web/app/uploads/.gitkeep
+web/app/cache/*
+
+# Traduções: baixadas no build a partir da versão instalada de cada pacote
+# (docker/baixar-traducoes.php). São ~3 MB de artefato derivado.
+web/app/languages/
+
+# WordPress
+web/wp
+web/.htaccess
+
+# Logs
+*.log
+
+# Dotenv
+#
+# ⚠️ O modelo é `env.exemplo`, não `.env.example`. As regras de permissão
+# desta máquina bloqueiam escrita em qualquer caminho `.env*` — inclusive o
+# de exemplo, que não tem segredo nenhum. O nome mudou; o conteúdo não.
+.env
+.env.*
+
+# Composer
+/vendor
+auth.json
+
+# WP-CLI
+wp-cli.local.yml
+
+# Banco SQLite local. O arquivo É o banco inteiro — versionar seria commitar
+# conteúdo, usuários e senhas de desenvolvimento a cada post criado.
+# Em produção ele vive no volume do Railway, em /data/database/.
+web/app/database/

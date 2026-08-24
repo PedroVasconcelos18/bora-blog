@@ -1,0 +1,248 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": true,
+		"layout": {
+			"contentSize": "44rem",
+			"wideSize": "1140px"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"defaultDuotone": false,
+			"palette": [
+				{
+					"slug": "papel",
+					"color": "#FAF7F0",
+					"name": "Papel"
+				},
+				{
+					"slug": "cartao",
+					"color": "#FFFFFF",
+					"name": "Cartão"
+				},
+				{
+					"slug": "menta",
+					"color": "#DFF6E8",
+					"name": "Menta"
+				},
+				{
+					"slug": "menta-forte",
+					"color": "#B8EBCE",
+					"name": "Menta forte"
+				},
+				{
+					"slug": "verde-vivo",
+					"color": "#2BD86B",
+					"name": "Verde vivo"
+				},
+				{
+					"slug": "verde",
+					"color": "#12B85C",
+					"name": "Verde"
+				},
+				{
+					"slug": "verde-escuro",
+					"color": "#0B3B22",
+					"name": "Verde escuro"
+				},
+				{
+					"slug": "tinta",
+					"color": "#16241C",
+					"name": "Tinta"
+				},
+				{
+					"slug": "apagado",
+					"color": "#5C6B61",
+					"name": "Apagado"
+				},
+				{
+					"slug": "coral",
+					"color": "#FF6B4A",
+					"name": "Coral"
+				},
+				{
+					"slug": "linha",
+					"color": "#E7E2D6",
+					"name": "Linha"
+				}
+			]
+		},
+		"typography": {
+			"defaultFontSizes": false,
+			"fluid": true,
+			"fontFamilies": [
+				{
+					"slug": "titulo",
+					"name": "Título",
+					"fontFamily": "'Baloo 2', system-ui, sans-serif"
+				},
+				{
+					"slug": "corpo",
+					"name": "Corpo",
+					"fontFamily": "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
+				},
+				{
+					"slug": "mono",
+					"name": "Mono",
+					"fontFamily": "ui-monospace, SFMono-Regular, Menlo, monospace"
+				}
+			],
+			"fontSizes": [
+				{
+					"slug": "pequeno",
+					"name": "Pequeno",
+					"size": "0.875rem"
+				},
+				{
+					"slug": "medio",
+					"name": "Médio",
+					"size": "1.0625rem"
+				},
+				{
+					"slug": "grande",
+					"name": "Grande",
+					"size": "1.25rem"
+				},
+				{
+					"slug": "titulo",
+					"name": "Título",
+					"size": "2rem",
+					"fluid": {
+						"min": "1.75rem",
+						"max": "3rem"
+					}
+				}
+			]
+		},
+		"spacing": {
+			"units": [
+				"px",
+				"rem",
+				"%",
+				"vw"
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--papel)",
+			"text": "var(--wp--preset--color--tinta)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--corpo)",
+			"fontSize": "var(--wp--preset--font-size--medio)",
+			"lineHeight": "1.7"
+		},
+		"spacing": {
+			"padding": {
+				"top": "0",
+				"right": "1.5rem",
+				"bottom": "0",
+				"left": "1.5rem"
+			}
+		},
+		"elements": {
+			"heading": {
+				"color": {
+					"text": "var(--wp--preset--color--verde-escuro)"
+				},
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--titulo)",
+					"fontWeight": "700",
+					"letterSpacing": "-0.01em",
+					"lineHeight": "1.15"
+				}
+			},
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--verde)"
+				},
+				"typography": {
+					"textDecoration": "underline"
+				},
+				":hover": {
+					"typography": {
+						"textDecoration": "none"
+					}
+				}
+			},
+			"button": {
+				"color": {
+					"background": "var(--wp--preset--color--verde-vivo)",
+					"text": "var(--wp--preset--color--verde-escuro)"
+				},
+				"typography": {
+					"fontWeight": "700"
+				},
+				"border": {
+					"radius": "999px"
+				},
+				"spacing": {
+					"padding": {
+						"top": "0.7rem",
+						"right": "1.4rem",
+						"bottom": "0.7rem",
+						"left": "1.4rem"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/code": {
+				"color": {
+					"background": "var(--wp--preset--color--cartao)",
+					"text": "var(--wp--preset--color--tinta)"
+				},
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--mono)",
+					"fontSize": "var(--wp--preset--font-size--pequeno)"
+				},
+				"border": {
+					"radius": "12px",
+					"width": "1px",
+					"style": "solid",
+					"color": "var(--wp--preset--color--linha)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "1rem",
+						"right": "1.2rem",
+						"bottom": "1rem",
+						"left": "1.2rem"
+					}
+				}
+			},
+			"core/quote": {
+				"color": {
+					"text": "var(--wp--preset--color--apagado)"
+				},
+				"border": {
+					"left": {
+						"width": "3px",
+						"style": "solid",
+						"color": "var(--wp--preset--color--verde-vivo)"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"left": "1.2rem"
+					}
+				}
+			},
+			"core/separator": {
+				"color": {
+					"text": "var(--wp--preset--color--linha)"
+				}
+			},
+			"core/post-title": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--titulo)"
+				}
+			}
+		},
+		"css": ":root{--wp--preset--color--base:var(--wp--preset--color--papel);--wp--preset--color--contrast:var(--wp--preset--color--tinta);--wp--preset--color--accent-1:var(--wp--preset--color--verde);--wp--preset--color--accent-2:var(--wp--preset--color--verde-vivo);--wp--preset--color--accent-3:var(--wp--preset--color--verde-escuro);--wp--preset--color--accent-4:var(--wp--preset--color--apagado);--wp--preset--color--accent-5:var(--wp--preset--color--menta);--wp--preset--color--accent-6:var(--wp--preset--color--linha);--wp--preset--font-family--manrope:var(--wp--preset--font-family--corpo);--wp--preset--font-family--fira-code:var(--wp--preset--font-family--mono);}body{-webkit-font-smoothing:antialiased}.wp-site-blocks{display:flex;flex-direction:column;min-height:100vh}.wp-site-blocks>main{flex:1 0 auto}/* ── barra: a mesma da landing (lp/styles.css .nav) ─────────────────────── */.bora-barra{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--wp--preset--color--linha)}.bora-barra-inner,.bora-rodape-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}.bora-marca{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--wp--preset--font-family--titulo);font-weight:800;font-size:1.6rem;color:var(--wp--preset--color--verde-escuro)}.bora-faisca{width:26px;height:26px;border-radius:9px;background:var(--wp--preset--color--verde-vivo);display:grid;place-items:center;color:var(--wp--preset--color--verde-escuro);transform:rotate(-6deg);font-size:1rem;line-height:1}.bora-links{display:flex;gap:28px;align-items:center;font-weight:600;font-size:.95rem;flex-wrap:wrap}.bora-links a{color:var(--wp--preset--color--apagado);text-decoration:none;transition:color .15s}.bora-links a:hover{color:var(--wp--preset--color--tinta)}.bora-cta{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:.95rem;font-weight:700;text-decoration:none;color:var(--wp--preset--color--verde-escuro);background:var(--wp--preset--color--verde-vivo);box-shadow:0 10px 26px -16px rgba(11,59,34,.45);transition:background .2s,transform .2s}.bora-cta:hover{background:var(--wp--preset--color--verde);color:#fff;transform:translateY(-1px)}/* ── rodapé ─────────────────────────────────────────────────────────────── */.bora-rodape{border-top:1px solid var(--wp--preset--color--linha);margin-top:4rem;background:var(--wp--preset--color--papel)}.bora-rodape-inner{font-size:.85rem;color:var(--wp--preset--color--apagado)}.bora-rodape-inner a{color:var(--wp--preset--color--apagado);text-decoration:none}.bora-rodape-inner a:hover{color:var(--wp--preset--color--verde)}/* ── formulário de comentário ───────────────────────────────────────────── */.comment-form input[type=text],.comment-form input[type=email],.comment-form input[type=url],.comment-form textarea,.wp-block-search__input{background:var(--wp--preset--color--cartao);color:var(--wp--preset--color--tinta);border:1px solid var(--wp--preset--color--linha);border-radius:10px;padding:10px 12px;font-family:var(--wp--preset--font-family--corpo);font-size:15px}.comment-form input:focus,.comment-form textarea:focus,.wp-block-search__input:focus{border-color:var(--wp--preset--color--verde);box-shadow:0 0 0 3px var(--wp--preset--color--menta);outline:none}.comment-form input::placeholder,.comment-form textarea::placeholder,.wp-block-search__input::placeholder{color:var(--wp--preset--color--apagado)}.bora-como{color:var(--wp--preset--color--apagado);font-size:.92rem}.bora-entrar{background:var(--wp--preset--color--menta);border:1px solid var(--wp--preset--color--menta-forte);border-radius:14px;padding:16px 18px;color:var(--wp--preset--color--verde-escuro);font-weight:500}.bora-entrar-link{display:inline-block;margin-left:.35rem;font-weight:700;color:var(--wp--preset--color--verde-escuro);text-decoration:underline}/* ── curtida ────────────────────────────────────────────────────────────── */.bora-curtidas{margin-top:2.5rem}.bora-curtir{display:inline-flex;align-items:center;gap:.55rem;padding:10px 18px;border-radius:999px;border:1px solid var(--wp--preset--color--linha);background:var(--wp--preset--color--cartao);color:var(--wp--preset--color--apagado);font-family:var(--wp--preset--font-family--corpo);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:color .2s,border-color .2s,background .2s}.bora-curtir:hover{color:var(--wp--preset--color--verde-escuro);border-color:var(--wp--preset--color--menta-forte);background:var(--wp--preset--color--menta)}.bora-curtir-icone{width:17px;height:17px;flex-shrink:0}.bora-curtir-ativo{color:var(--wp--preset--color--verde-escuro);border-color:var(--wp--preset--color--verde);background:var(--wp--preset--color--menta)}.bora-curtir-ativo .bora-curtir-icone{fill:currentColor}.bora-curtir-total{font-size:13px;padding-left:.55rem;border-left:1px solid var(--wp--preset--color--linha)}.bora-curtir-erro{border-color:var(--wp--preset--color--coral);color:var(--wp--preset--color--coral)}.bora-curtir:focus-visible{outline:2px solid var(--wp--preset--color--verde);outline-offset:2px}@media(max-width:860px){.bora-links{display:none}}"
+	}
+}
