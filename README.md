@@ -187,7 +187,7 @@ Nada disto foi feito ainda. Na ordem, porque a ordem importa:
    BORA_LOCALE=pt_BR
    BORA_TIMEZONE=America/Sao_Paulo
    BORA_RESEND_CHAVE=re_…                        # a mesma conta Resend do backend
-   BORA_EMAIL_REMETENTE=nao-responda@borajuntos.app
+   BORA_EMAIL_REMETENTE=no-reply@borajuntos.app
    ```
 
    ⚠️ `BORA_APP_URL` vazio: a CLI do Railway **rejeita valor vazio**
