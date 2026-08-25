@@ -186,9 +186,25 @@ echo "wp-admin"
 checar "leitor no wp-admin volta para o blog" "$HOME_DECLARADO/" \
     "$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-admin/" -H "Cookie: access_token=$TOKEN")"
 
-destino_login=$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-login.php" -H "Cookie: access_token=$TOKEN")
-naoconter "leitor no wp-login não vê formulário do WordPress" "wp-login" "destino" "$destino_login"
-conter    "…é mandado para o login da SPA" "/login" "destino" "$destino_login"
+# 🔴 O destino depende de o leitor JÁ ter sessão, e confundir os dois é um beco.
+#
+# Com sessão: mandar para a tela de login da Bora faria ele digitar a senha de
+# novo para voltar ao lugar de onde saiu. Vai para o blog.
+destino_logado=$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-login.php" -H "Cookie: access_token=$TOKEN")
+naoconter "leitor logado no wp-login não vê formulário do WordPress" "wp-login" "destino" "$destino_logado"
+naoconter "…e NÃO é mandado para uma tela de login de novo" "/login" "destino" "$destino_logado"
+checar    "…vai para o blog" "$HOME_DECLARADO/" "$destino_logado"
+
+# Sem sessão: aí sim o login da Bora — é o que permite curtir e comentar depois.
+destino_anon=$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-login.php")
+naoconter "leitor anônimo no wp-login não vê formulário do WordPress" "wp-login" "destino" "$destino_anon"
+conter    "…é mandado para o login da SPA" "/login" "destino" "$destino_anon"
+
+# A PORTA DA EQUIPE é /wp-admin/: você digita o destino, o WordPress pede a
+# senha. Se isto parar de levar ao formulário, ninguém entra no painel.
+destino_admin=$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-admin/")
+conter "porta da equipe: /wp-admin leva ao formulário do WordPress" "wp-login" "destino" "$destino_admin"
+naoconter "…e não cai no login da Bora" "/login?redirect" "destino" "$destino_admin"
 
 checar "a porta da equipe (?wp=1) mostra o formulário" "200" \
     "$(curl -s -o /dev/null -w '%{http_code}' "$BLOG/wp/wp-login.php?wp=1")"

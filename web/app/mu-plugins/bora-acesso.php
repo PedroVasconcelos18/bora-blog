@@ -170,11 +170,33 @@ add_action('login_init', function (): void {
         return;
     }
 
-    // A porta explícita da equipe, para quem quer o formulário sem ter sido
-    // mandado para cá. Não é segredo nem segurança, é só um desvio para não
-    // jogar QUEM ADMINISTRA no app.
+    /**
+     * Escotilha, deliberadamente não documentada no README.
+     *
+     * A porta da equipe é `/blog/wp/wp-admin/` — você digita o DESTINO, e o
+     * WordPress cuida de pedir a senha. Isto aqui existe só para o dia em que a
+     * passagem acima regredir: sem uma segunda entrada, um laço entre wp-admin
+     * e wp-login tranca todo mundo para fora e a única saída é o banco. Foi
+     * exatamente o que aconteceu quando o POST era interceptado.
+     */
     if (isset($_GET['wp'])) {
         return;
+    }
+
+    /**
+     * Daqui para baixo é leitor, e o destino depende de ele já ter sessão.
+     *
+     * 🔴 Mandar um leitor JÁ LOGADO para a tela de login da Bora é um beco: ele
+     * digita a senha de novo para voltar ao lugar de onde saiu. Quem entra pela
+     * ponte não tem nada a fazer no `wp-login.php`, então o lugar dele é o
+     * blog.
+     *
+     * Sem sessão, aí sim o login da Bora — é o que permite curtir e comentar
+     * depois, e o `redirect` traz de volta.
+     */
+    if (bora_identidade_e_ponte()) {
+        wp_safe_redirect(home_url('/'));
+        exit;
     }
 
     $retorno = $volta !== '' ? $volta : home_url('/');

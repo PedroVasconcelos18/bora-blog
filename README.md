@@ -83,13 +83,30 @@ wp user meta update <login> bora_user_id <uuid-da-bora>
 `bin/verificar-ponte.sh` testa exatamente esse caso — cria a conta impostora e
 exige que a ponte a recuse.
 
+### Como a equipe entra
+
+**`https://www.borajuntos.app/blog/wp/wp-admin/`** — e só isso. Você digita o
+destino; o WordPress pede a senha e te devolve lá.
+
+Durante o login a URL vira `wp-login.php?redirect_to=…&reauth=1`, que é feia e
+é do próprio WordPress. Ela é transitória e **não deve ser removida**: o
+`reauth` é o que limpa um cookie velho antes de mostrar o formulário. Tirá-lo
+para embelezar a barra de endereço reabre o risco de laço entre wp-admin e
+wp-login — que já aconteceu aqui uma vez e trancou todo mundo para fora.
+
+⚠️ Existe uma escotilha (`wp-login.php?wp=1`) que pula o desvio de leitor. Ela
+não está documentada como caminho normal de propósito: serve para o dia em que
+a passagem acima regredir. Sem uma segunda entrada, um laço tranca todo mundo
+para fora e a única saída é o banco.
+
 ### O que isso muda no WordPress
 
 | | |
 | --- | --- |
 | `users_can_register` | **0**, e travado também em código (`option_users_can_register`) |
 | `comment_registration` | **1** — comentar exige sessão da Bora |
-| `wp-login.php` | redireciona leitor para `/login` da SPA; a porta da equipe é `?wp=1` |
+| `wp-login.php` | leitor com sessão vai para o blog, sem sessão vai para o `/login` da SPA |
+| **Porta da equipe** | **`/blog/wp/wp-admin/`** — você digita o destino e o WordPress pede a senha |
 | Recuperação de senha | **fechada** para quem entra pela ponte (`allow_password_reset`) |
 | Cache | `Vary: Cookie` sempre; `no-store` quando há sessão |
 
@@ -124,7 +141,7 @@ bin/subir-local.sh --limpo   # apaga o volume: volta ao primeiro boot
 ```
 
 - blog: <http://localhost:8080/>
-- painel: <http://localhost:8080/wp/wp-login.php?wp=1> (`pedro` / `local-so-para-desenvolvimento`)
+- painel: <http://localhost:8080/wp/wp-admin/> (`pedro` / `local-so-para-desenvolvimento`)
 
 **Container, não `php -S`.** Os bugs mais caros desta imagem não existem fora do
 container: os dois MPMs do Apache, o Composer como root, o volume ausente, o
