@@ -90,6 +90,15 @@ echo
 echo "identidade pública"
 html=$(corpo "$BASE/")
 
+# 🔴 A régua é o que o SITE declara, não o que se digitou na linha de comando.
+#
+# Testar a origem diretamente é a forma NORMAL de conferir um blog atrás de
+# proxy — e nesse caso o host testado nunca é o público. Comparar canonical,
+# og:url ou redirect_to com `$BASE` reprovaria justamente a configuração certa.
+home=$(corpo "$BASE/wp-json" | sed -n 's/.*"home":"\([^"]*\)".*/\1/p' | sed 's#\\/#/#g')
+regua=${home:-$BASE}
+regua=${regua%/}
+
 total=$((total + 1))
 if printf '%s' "$html" | grep -q 'railway\.app'; then
     vermelho "sem host da origem no HTML" "nenhuma ocorrência de railway.app" \
@@ -99,8 +108,42 @@ else
     verde "sem host da origem no HTML"
 fi
 
-canonical=$(printf '%s' "$html" | grep -o '<link rel="canonical" href="[^"]*"' | head -1)
-conter "canonical aponta para o caminho público" "$PREFIXO" "$canonical" "$canonical"
+# 🔴 Duas armadilhas neste teste, e as duas já morderam.
+#
+# 1. `conter "$PREFIXO"` passa NO VÁCUO quando o prefixo é vazio — que é o caso
+#    de qualquer ambiente que sirva o blog na raiz. O teste ficava verde sem
+#    olhar nada. Por isso agora exige a tag existir antes de julgar o conteúdo.
+#
+# 2. Em ambiente `noindex` NÃO EXISTE canonical, e isso está certo: o Rank Math
+#    omite a tag em página não-indexável (o Google pede para não combinar as
+#    duas). Exigir canonical fora de produção reprovaria código correto.
+#
+# Então: em produção a régua é o canonical; fora dela, é o `og:url` — que o Rank
+# Math emite nos dois modos e carrega o mesmo caminho público.
+if [ "$INDEXACAO" = "index" ]; then
+    canonical=$(printf '%s' "$html" | grep -oiE '<link[^>]*rel=["'"'"']?canonical[^>]*>' | head -1)
+
+    total=$((total + 1))
+    if [ -z "$canonical" ]; then
+        vermelho "canonical existe e aponta para o caminho público" \
+                 "uma tag <link rel=canonical>" "nenhuma"
+        falhas=$((falhas + 1))
+    else
+        conter "canonical aponta para o caminho público" "$regua" "$canonical" "$canonical"
+    fi
+else
+    ogurl=$(printf '%s' "$html" | grep -oiE 'og:url"[^>]*content="[^"]*"' | head -1)
+
+    total=$((total + 1))
+    if [ -z "$ogurl" ]; then
+        vermelho "og:url existe e aponta para o caminho público" \
+                 "uma meta og:url" "nenhuma"
+        falhas=$((falhas + 1))
+    else
+        conter "og:url aponta para o caminho público (noindex não tem canonical)" \
+               "$regua" "$ogurl" "$ogurl"
+    fi
+fi
 
 # Achado de hoje: `auth_redirect()` monta o destino com HTTP_HOST + REQUEST_URI
 # crus, e o proxy entrega os dois errados — host da origem e caminho sem o
@@ -118,7 +161,6 @@ conter "canonical aponta para o caminho público" "$PREFIXO" "$canonical" "$cano
 # WordPress declara como `home` no /wp-json. Comparar com o argumento reprova
 # quem testa por `www` um site cujo WP_HOME é o apex — destino correto, host
 # diferente. Isso é assunto do aviso lá embaixo, não deste teste.
-home=$(corpo "$BASE/wp-json" | sed -n 's/.*"home":"\([^"]*\)".*/\1/p' | sed 's#\\/#/#g')
 admin=$(destino "$BASE/wp/wp-admin/")
 alvo=$(printf '%s' "$admin" | sed -n 's/.*[?&]redirect_to=\([^&]*\).*/\1/p')
 alvo=$(printf '%b' "${alvo//%/\\x}")

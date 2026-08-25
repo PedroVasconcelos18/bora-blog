@@ -201,23 +201,89 @@ function bora_identidade_login_livre(array $perfil): string
 /**
  * Encontra — ou cria — o usuário do WordPress deste leitor.
  *
- * A ordem importa e é o coração da segurança deste arquivo:
+ * Procurar e criar vivem em funções próprias (`bora_identidade_procurar` e
+ * `bora_identidade_criar`) porque esta precisa chamá-las MAIS DE UMA VEZ: a
+ * corrida documentada abaixo se resolve relendo, e reler é literalmente repetir
+ * a busca.
  *
- *   1. pela meta `bora_user_id`. É a relação de verdade, e a única que vale
- *      depois do primeiro casamento.
+ * @return int|null ID do usuário do WordPress, ou null quando não dá para casar.
+ */
+function bora_identidade_usuario_wp(array $perfil): ?int
+{
+    $achado = bora_identidade_procurar($perfil);
+
+    if ($achado !== null) {
+        return $achado;
+    }
+
+    $id = bora_identidade_criar($perfil);
+
+    if ($id !== null) {
+        return $id;
+    }
+
+    /**
+     * 🔴 A corrida de PRIMEIRA VEZ.
+     *
+     * Duas requisições simultâneas do MESMO leitor novo passam juntas pela
+     * busca acima — nenhuma acha nada — e as duas tentam inserir. Uma ganha; a
+     * outra recebe `existing_user_login` ou `existing_user_email`.
+     *
+     * Medido: com 4 requisições paralelas de um leitor nunca visto, 3
+     * falhavam. E o sintoma não parece uma corrida: quem acabou de entrar vê a
+     * página de DESLOGADO, e um F5 conserta. Ou seja, parece "o login não
+     * funcionou" — que é a leitura errada, e a que faz a pessoa tentar entrar
+     * de novo.
+     *
+     * Não é hipotético: a navegação que vem logo depois do login carrega a
+     * página e os pedidos do próprio WordPress ao mesmo tempo, e o Rank Math
+     * resolve o usuário já no `after_setup_theme`.
+     *
+     * A perdedora não precisa criar nada — a vencedora já criou. Basta reler.
+     * `WP_User::get_data_by()` só cacheia resultado POSITIVO (o `wp_cache_get`
+     * devolve false no miss e cai num SELECT), então a releitura enxerga a
+     * linha recém-criada por outro processo.
+     */
+    $achado = bora_identidade_procurar($perfil);
+
+    if ($achado !== null) {
+        return $achado;
+    }
+
+    /**
+     * Não achou relendo: então o login colidiu com o de OUTRA pessoa, não com
+     * uma cópia nossa. (`joao@a.com` e `joao@b.com` derivam o mesmo `joao`.)
+     *
+     * ⚠️ Aqui NÃO se adota o usuário que ganhou a corrida — ele é de outro
+     * leitor. Deriva-se um login livre de novo e tenta-se mais uma vez.
+     */
+    $id = bora_identidade_criar($perfil);
+
+    if ($id === null) {
+        error_log(sprintf(
+            'bora-identidade: não consegui criar nem reencontrar o espelho de %s.',
+            $perfil['email']
+        ));
+    }
+
+    return $id;
+}
+
+/**
+ * Procura o espelho já existente. Nesta ordem, e a ordem é a segurança:
+ *
+ *   1. pela meta `bora_user_id` — a relação de verdade, e a única que vale
+ *      depois do primeiro casamento;
  *   2. pelo e-mail, SÓ para quem não publica. Cobre o caso real de alguém que
  *      já comentava antes de a ponte existir.
- *   3. criando um assinante novo.
  *
  * 🔴 O passo 2 recusa explicitamente quem tem `edit_posts`. Sem essa recusa,
  * bastaria existir uma conta na Bora com o e-mail de um editor para que essa
  * conta virasse editor do blog. Casar uma conta privilegiada é decisão manual:
  *
  *     wp user meta update <login> bora_user_id <uuid-da-bora>
- *
- * @return int|null ID do usuário do WordPress, ou null quando não dá para casar.
  */
-function bora_identidade_usuario_wp(array $perfil): ?int
+function bora_identidade_procurar(array $perfil): ?int
 {
     $achados = get_users([
         'meta_key' => BORA_META_ID,
@@ -251,20 +317,24 @@ function bora_identidade_usuario_wp(array $perfil): ?int
         return $por_email->ID;
     }
 
+    return null;
+}
+
+/** Cria o assinante espelho. Devolve null quando o insert falha. */
+function bora_identidade_criar(array $perfil): ?int
+{
     $id = wp_insert_user([
         'user_login' => bora_identidade_login_livre($perfil),
         'user_email' => $perfil['email'],
         'display_name' => $perfil['name'] !== '' ? $perfil['name'] : 'Leitor',
         'first_name' => $perfil['name'],
         // Senha longa e aleatória que ninguém nunca usa: a autenticação é a da
-        // Bora. `allow_password_reset` abaixo fecha o caminho de recuperá-la.
+        // Bora. `allow_password_reset` fecha o caminho de recuperá-la.
         'user_pass' => wp_generate_password(64, true, true),
         'role' => 'subscriber',
     ]);
 
     if (is_wp_error($id)) {
-        error_log('bora-identidade: wp_insert_user falhou — ' . $id->get_error_message());
-
         return null;
     }
 
