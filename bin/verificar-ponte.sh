@@ -190,8 +190,47 @@ destino_login=$(curl -s -o /dev/null -w '%{redirect_url}' "$BLOG/wp/wp-login.php
 naoconter "leitor no wp-login não vê formulário do WordPress" "wp-login" "destino" "$destino_login"
 conter    "…é mandado para o login da SPA" "/login" "destino" "$destino_login"
 
-checar "a porta da equipe (?wp=1) continua abrindo" "200" \
+checar "a porta da equipe (?wp=1) mostra o formulário" "200" \
     "$(curl -s -o /dev/null -w '%{http_code}' "$BLOG/wp/wp-login.php?wp=1")"
+
+# 🔴 O GET acima NÃO prova que dá para entrar, e por um tempo ele passou
+# enquanto a tela não deixava ninguém entrar.
+#
+# O formulário do wp-login faz POST para `wp-login.php` SEM query string — o
+# `?wp=1` não vai junto. A primeira versão da porta olhava só o `?wp`, então o
+# GET exibia o formulário e o POST era desviado antes de o WordPress olhar a
+# senha: nenhum cookie de autenticação, e o admin em laço.
+#
+# ⚠️ Um `curl` postando em `wp-login.php?wp=1` também passaria — carregando o
+# parâmetro que o formulário real não carrega. Por isso este teste posta na URL
+# NUA, exatamente como o navegador faz.
+if [ -n "${SENHA_WP:-}" ]; then
+    cabecalhos=$(curl -s -D - -o /dev/null "$BLOG/wp/wp-login.php" \
+        --data-urlencode "log=${USUARIO_WP:-pedro}" \
+        --data-urlencode "pwd=$SENHA_WP" \
+        --data-urlencode "redirect_to=$BLOG/wp/wp-admin/" \
+        --data-urlencode "testcookie=1")
+
+    # A evidência é o cookie de sessão. Um 302 sozinho não vale: o desvio para o
+    # login da Bora TAMBÉM era 302.
+    if printf '%s' "$cabecalhos" | grep -qi 'set-cookie: wordpress_logged_in'; then
+        verde "o POST do formulário autentica de verdade"
+    else
+        vermelho "o POST do formulário autentica de verdade" \
+                 "Set-Cookie: wordpress_logged_in..." \
+                 "$(printf '%s' "$cabecalhos" | grep -ci 'set-cookie') cabeçalho(s) Set-Cookie, nenhum de sessão"
+        falhas=$((falhas + 1))
+    fi
+    total=$((total + 1))
+else
+    echo "  (pulado: defina SENHA_WP para exercitar o POST do formulário)"
+fi
+
+# Sessão expirada: o auth_redirect manda para wp-login SEM ?wp=1. Desviar isso
+# trancaria o administrador para fora na primeira expiração.
+destino_reauth=$(curl -s -o /dev/null -w '%{redirect_url}' \
+    "$BLOG/wp/wp-login.php?redirect_to=%2Fwp%2Fwp-admin%2F&reauth=1")
+checar "sessão expirada não é desviada para o app" "" "$destino_reauth"
 
 # admin-ajax mora em wp-admin mas é endpoint de FRONTEND. Barrá-lo quebraria
 # funcionalidade de leitor sem nada indicar o motivo. 400 é a resposta do

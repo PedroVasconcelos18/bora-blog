@@ -120,6 +120,28 @@ add_action('login_init', function (): void {
         return;
     }
 
+    /**
+     * 🔴 NUNCA intercepte o POST. Foi assim que a porta da equipe quebrou.
+     *
+     * O formulário do `wp-login.php` faz POST para `wp-login.php` SEM query
+     * string — o `?wp=1` da URL que mostrou o formulário não vai junto. A
+     * primeira versão disto olhava só o `?wp`, então o GET exibia o formulário
+     * e o POST era desviado antes de o WordPress olhar a senha.
+     *
+     * O sintoma medido no navegador: nenhum cookie de autenticação era criado
+     * (só `wordpress_test_cookie`), e o admin voltava para o login da Bora em
+     * laço. Não parecia um desvio nosso, parecia senha errada.
+     *
+     * ⚠️ E um `curl` postando direto em `wp-login.php?wp=1` FUNCIONAVA, porque
+     * carregava o parâmetro que o formulário de verdade não carrega. O teste
+     * passava enquanto a tela não deixava ninguém entrar.
+     *
+     * POST aqui é sempre envio de credencial. Quem julga é o WordPress.
+     */
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        return;
+    }
+
     // ⚠️ A condição é CAPACIDADE, não `is_user_logged_in()`.
     //
     // Um leitor que chega aqui está logado — pela ponte — e um teste de
@@ -129,13 +151,33 @@ add_action('login_init', function (): void {
         return;
     }
 
-    // O administrador precisa de uma porta. `?wp=1` é ela — não é segredo nem
-    // segurança, é só um desvio para não jogar QUEM ADMINISTRA no app.
+    /**
+     * 🔴 Quando o PRÓPRIO WordPress manda alguém para cá, deixa passar.
+     *
+     * `auth_redirect()` monta `wp-login.php?redirect_to=<wp-admin>&reauth=1`
+     * quando a sessão do painel expira. Isso é um GET, e não carrega `?wp=1`
+     * — desviá-lo trancaria o administrador para fora na primeira expiração,
+     * com o mesmo laço de antes.
+     *
+     * Não abre brecha para leitor: quem entra pela ponte já foi devolvido ao
+     * blog no `init` (porta 2), antes de o `auth_redirect()` existir. Quem
+     * sobra aqui é quem digitou /wp-admin sem sessão nenhuma — e mostrar o
+     * formulário a quem pediu o painel é o certo.
+     */
+    $volta = (string) ($_REQUEST['redirect_to'] ?? '');
+
+    if (isset($_GET['reauth']) || ($volta !== '' && str_contains($volta, '/wp-admin'))) {
+        return;
+    }
+
+    // A porta explícita da equipe, para quem quer o formulário sem ter sido
+    // mandado para cá. Não é segredo nem segurança, é só um desvio para não
+    // jogar QUEM ADMINISTRA no app.
     if (isset($_GET['wp'])) {
         return;
     }
 
-    $retorno = (string) ($_REQUEST['redirect_to'] ?? home_url('/'));
+    $retorno = $volta !== '' ? $volta : home_url('/');
 
     wp_safe_redirect(bora_identidade_url_login($retorno));
     exit;
