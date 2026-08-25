@@ -231,9 +231,20 @@ fi
 # Mesma regra do resto deste arquivo: so age quando esta VAZIO. Trocar a
 # descricao pelo painel vale e nao e revertida no proximo deploy.
 # ─────────────────────────────────────────────────────────────────────────────
+DESCRICAO_PADRAO="Desafios de hábito entre amigos"
+
 if [ -f "$BANCO" ]; then
-    if [ -z "$($WP option get blogdescription 2>/dev/null || true)" ]; then
-        DESCRICAO="${BORA_DESCRICAO:-Desafios de habito entre amigos}"
+    atual_desc=$($WP option get blogdescription 2>/dev/null || true)
+    DESCRICAO="${BORA_DESCRICAO:-$DESCRICAO_PADRAO}"
+
+    # ⚠️ A primeira versao disto gravou "habito", sem acento — o texto estava em
+    # ASCII no script. Corrigir so o valor exatamente igual ao antigo e o mesmo
+    # padrao usado logo acima para `date_format`: conserta o que ESTE script
+    # errou, sem passar por cima de uma descricao escolhida no painel.
+    if [ "$atual_desc" = "Desafios de habito entre amigos" ]; then
+        echo "bora-blog: corrigindo acento da descricao"
+        $WP option update blogdescription "$DESCRICAO" || true
+    elif [ -z "$atual_desc" ]; then
         echo "bora-blog: descricao vazia, definindo \"${DESCRICAO}\""
         $WP option update blogdescription "$DESCRICAO" || true
     fi
