@@ -218,6 +218,28 @@ if [ -n "${BORA_TIMEZONE:-}" ] && [ -f "$BANCO" ]; then
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Descricao do site.
+#
+# Sem ela o titulo sai com um traco solto — "Bora -" — porque o Rank Math monta
+# `%sitename% %sep% %sitedesc%` e o ultimo pedaco esta vazio. Isso aparece na
+# aba do navegador e no resultado de busca, que e onde menos pode parecer
+# quebrado.
+#
+# O `wp core install` NAO preenche este campo, entao "vazio" e o estado normal
+# de toda instalacao nova — nao e sinal de que alguem apagou.
+#
+# Mesma regra do resto deste arquivo: so age quando esta VAZIO. Trocar a
+# descricao pelo painel vale e nao e revertida no proximo deploy.
+# ─────────────────────────────────────────────────────────────────────────────
+if [ -f "$BANCO" ]; then
+    if [ -z "$($WP option get blogdescription 2>/dev/null || true)" ]; then
+        DESCRICAO="${BORA_DESCRICAO:-Desafios de habito entre amigos}"
+        echo "bora-blog: descricao vazia, definindo \"${DESCRICAO}\""
+        $WP option update blogdescription "$DESCRICAO" || true
+    fi
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Comentario exigindo identidade da Bora.
 #
 # 🔴 Aqui a regra "so age quando esta vazio" NAO serve, e por um motivo que vale
