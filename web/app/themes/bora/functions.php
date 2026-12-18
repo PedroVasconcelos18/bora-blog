@@ -98,3 +98,27 @@ add_action('wp_head', function (): void {
         esc_url(bora_url_do_app())
     );
 }, 1);
+
+/**
+ * Listagens do blog mostram resumo, não o post inteiro.
+ *
+ * O loop do Twenty Twenty-Five (home, categoria, busca) usa `core/post-content`,
+ * e o /blog virava os artigos todos colados um no outro. Fora do singular, o
+ * bloco é trocado por `core/post-excerpt` do mesmo post — as três listagens de
+ * uma vez, sem copiar templates do parent.
+ *
+ * `render_block` e não `render_block_data`: o `post-template` instancia os
+ * blocos internos com `new WP_Block`, que não passa pelo `render_block_data`.
+ */
+add_filter('render_block_core/post-content', function (string $html, array $bloco, WP_Block $instancia): string {
+    if (is_singular() || empty($instancia->context['postId'])) {
+        return $html;
+    }
+
+    $resumo = new WP_Block(
+        ['blockName' => 'core/post-excerpt', 'attrs' => ['moreText' => 'Ler artigo →', 'excerptLength' => 35], 'innerBlocks' => []],
+        ['postId' => $instancia->context['postId'], 'postType' => $instancia->context['postType'] ?? 'post']
+    );
+
+    return $resumo->render();
+}, 10, 3);
