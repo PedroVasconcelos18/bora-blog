@@ -122,3 +122,13 @@ add_filter('render_block_core/post-content', function (string $html, array $bloc
 
     return $resumo->render();
 }, 10, 3);
+
+/**
+ * Título da 404 em português.
+ *
+ * O Rank Math usa o próprio modelo de título da 404 ("Page Not Found"), que
+ * não vem traduzido. Mesmo texto da 404 da landing.
+ */
+add_filter('rank_math/frontend/title', function (string $titulo): string {
+    return is_404() ? 'Página não encontrada | Bora' : $titulo;
+});
